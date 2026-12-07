@@ -4,81 +4,121 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Command Center</title>
-<meta name="claude:search" content="A personal command center that reads your Gmail inbox and Google Calendar, ranks emails by how much they need you, and drafts replies you can edit and send in one tap. A dark, focused triage screen like a mission-control board or inbox zero tool, with today's schedule beside the mail.">
+<meta name="claude:search" content="A personal command center that reads your Gmail inbox and all your calendars, ranks emails by how much they need you, and drafts replies you can edit and send in one tap. A glowing night-mode mission control board with a live clock, score rings on every mail, stat counters and a timeline of today.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: blunt, fast, a tool you open with coffee and close in two minutes.
-   IDEA: an air-traffic strip board: every mail is a strip, ranked, the hot ones lit.
-   PICTURE: the ranked strip list itself, with live drafts open under the hot ones.
-   COLOUR and TYPE: graphite night, bone ink, one signal coral for "needs you", steel blue support. Plex Sans + Plex Mono for times.
-   LAYOUT: brief band on top, mail strips left, today's schedule right; stacks under 900px. */
+/* VOICE: cocky, fast, personal. Opens like a cockpit, reads in ten seconds.
+   IDEA: a mission-control wall at night: live clock, glowing counters, every mail a lit strip with a signal ring.
+   PICTURE: the hero clock + counters, then the ranked strips with score rings and the today timeline.
+   COLOUR and TYPE: deep night #0b0e14 with coral signal glow and electric sky blue; Space Grotesk display, Inter body, JetBrains Mono numbers.
+   LAYOUT: hero band, counter row, brief, then mail left / calendar right; stacks under 900px. */
 :root{color-scheme:light dark;
---bg:light-dark(#f3f1ec,#111317);--panel:light-dark(#ffffff,#191c21);--line:light-dark(#dcd8cf,#2a2e35);
---ink:light-dark(#15171a,#ebe8e1);--mute:light-dark(#62656b,#8d929b);--hot:#ff5a4e;--hotbg:light-dark(#ffe9e6,#3a1d1b);
---blue:light-dark(#2b5f9e,#7fb0ec);--bluebg:light-dark(#e6eef8,#1b2737);--ok:light-dark(#2f7d4f,#6fcf97)}
+--bg:light-dark(#f2efe9,#0b0e14);--panel:light-dark(#ffffffcc,#131823cc);--solid:light-dark(#fff,#131823);--line:light-dark(#ddd7cc,#232a38);
+--ink:light-dark(#12151b,#eef0f5);--mute:light-dark(#5e636d,#8a93a6);--hot:#ff5a4e;--hot2:#ff8a3d;--sky:light-dark(#1f6fd1,#5fb4ff);--ok:light-dark(#1f8a55,#4fe0a0);
+--glow1:light-dark(#ff5a4e22,#ff5a4e33);--glow2:light-dark(#1f6fd122,#2f7dff33)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
-h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0;text-wrap:balance;font-weight:700}
-h2{font-size:20px;margin:0 0 12px;font-weight:600}
-.sub{color:var(--mute);font-size:15px;margin-top:6px}
-button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--mute)}button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-button:disabled{opacity:.5;cursor:default}
-.primary{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:600}
-.primary.arm{background:#c4281d;border-color:#c4281d}
-.brief{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;font-size:17px;max-width:1240px;margin:0 auto}
-.brief b{color:var(--hot)}
-.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;max-width:1240px;margin:0 auto;align-items:start}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(900px 500px at 0% -10%,var(--glow1),transparent 60%),radial-gradient(900px 600px at 100% 0%,var(--glow2),transparent 60%);background-attachment:fixed}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--sky)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hello{font:700 clamp(34px,5.4vw,60px)/1.02 "Space Grotesk",sans-serif;margin:0;text-wrap:balance;letter-spacing:-.02em}
+.hello span{background:linear-gradient(90deg,var(--hot),var(--hot2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.date{color:var(--mute);margin-top:8px;font-size:17px}
+.clock{font:700 clamp(40px,6vw,72px)/1 "JetBrains Mono",monospace;letter-spacing:-.04em;text-align:right}
+.clock small{font-size:.4em;color:var(--mute);margin-left:4px}
+.status{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:ping 2s infinite}
+.dot.busy{background:var(--hot2)}@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}80%,100%{box-shadow:0 0 0 10px transparent}}
+@media(max-width:700px){.clock,.status{text-align:left;justify-content:flex-start}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative;overflow:hidden}
+.stat b{display:block;font:700 clamp(30px,4vw,44px)/1 "JetBrains Mono",monospace}
+.stat span{color:var(--mute);font-size:14px}
+.stat.h b{color:var(--hot)}.stat.s b{color:var(--sky)}
+.stat::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:currentColor;opacity:.05}
+.brief{background:linear-gradient(135deg,color-mix(in srgb,var(--hot) 14%,var(--solid)),var(--solid) 55%);border:1px solid color-mix(in srgb,var(--hot) 35%,var(--line));border-radius:18px;padding:20px 22px;font-size:18px;line-height:1.5;display:flex;gap:16px;align-items:flex-start}
+.brief .ic{flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--hot),var(--hot2));display:grid;place-items:center}
+.brief p{margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:24px;max-width:1240px;margin:0 auto;align-items:start}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font:700 22px/1.2 "Space Grotesk",sans-serif;margin:0 0 14px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--solid);color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s}
+button:hover{border-color:var(--mute)}button:active{transform:scale(.97)}
+button:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:linear-gradient(135deg,var(--hot),var(--hot2));border:0;color:#fff;font-weight:600;padding:0 22px}
+.primary.arm{background:#d6261b;animation:shake .3s}@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.chips button{min-height:36px;border-radius:99px;font-size:14px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.strip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px}
-.strip.hot{border-color:var(--hot);box-shadow:inset 4px 0 0 var(--hot)}
-.score{grid-row:span 3;font:500 20px/1 "IBM Plex Mono",monospace;text-align:center;padding-top:4px;color:var(--mute)}
-.hot .score{color:var(--hot)}
-.who{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:15px}
-.who strong{font-weight:600}.who time{color:var(--mute);font-size:13px;white-space:nowrap;margin-left:auto}
-.subj{font-weight:600;overflow-wrap:anywhere}
+.chips button{min-height:38px;border-radius:99px;font-size:14px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.strip{background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:3px 14px;transition:transform .2s,border-color .2s;animation:in .4s both}
+.strip:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--sky) 40%,var(--line))}
+.strip.hot{border-color:color-mix(in srgb,var(--hot) 55%,var(--line));box-shadow:0 8px 30px -12px color-mix(in srgb,var(--hot) 45%,transparent)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.ring{grid-row:span 3;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--line) 0)}
+.ring i{width:38px;height:38px;border-radius:50%;background:var(--solid);display:grid;place-items:center;font:700 15px "JetBrains Mono",monospace;font-style:normal;color:var(--c)}
+.who{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:15px}
+.who strong{font-weight:600}.who time{color:var(--mute);font-size:13px;white-space:nowrap;margin-left:auto;font-family:"JetBrains Mono",monospace}
+.subj{font-weight:600;overflow-wrap:anywhere;font-size:16px}
+.unread .subj::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sky);margin-right:8px;vertical-align:2px;box-shadow:0 0 8px var(--sky)}
 .why{color:var(--mute);font-size:14px}
-.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--bluebg);color:var(--blue)}
-.tag.r{background:var(--hotbg);color:var(--hot)}
-.unread .subj::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:8px;vertical-align:2px}
-.draft{grid-column:1/-1;margin-top:10px;border-top:1px dashed var(--line);padding-top:12px}
-textarea{width:100%;min-height:150px;font:16px/1.5 "IBM Plex Sans",sans-serif;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
-.acts a{color:var(--blue);font-size:14px}
+.tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--sky) 16%,transparent);color:var(--sky)}
+.tag.r{background:color-mix(in srgb,var(--hot) 18%,transparent);color:var(--hot)}
+.draft{grid-column:1/-1;margin-top:10px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line)}
+textarea{width:100%;min-height:150px;font:16px/1.5 Inter,sans-serif;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--solid);color:var(--ink);resize:vertical}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.acts a{font-size:14px}
 .note{font-size:14px;color:var(--mute)}.note.ok{color:var(--ok);font-weight:600}.note.err{color:var(--hot)}
-.low summary{cursor:pointer;color:var(--mute);padding:10px 0;min-height:44px}
-.low .strip{grid-template-columns:52px minmax(0,1fr);padding:10px 14px}
-.cal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-.day{margin-bottom:16px}.day h3{font-size:14px;color:var(--mute);margin:0 0 8px;font-weight:500}
-.ev{display:grid;grid-template-columns:62px minmax(0,1fr);gap:2px 12px;padding:8px 0;border-top:1px solid var(--line)}
-.ev time{font:500 16px "IBM Plex Mono",monospace;white-space:nowrap}
-.ev.imp time,.ev.imp .t{color:var(--hot)}
-.ev .t{font-weight:600;overflow-wrap:anywhere}.ev .m{grid-column:2;font-size:14px;color:var(--mute)}
+.typing::after{content:"";display:inline-block;width:6px;height:14px;background:var(--hot);margin-left:6px;vertical-align:-2px;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
+.low summary{cursor:pointer;color:var(--mute);padding:12px 0;min-height:44px;font-size:15px}
+.low .strip{opacity:.75}
+.cal{background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:18px}
+.tl{position:relative;height:56px;border-radius:12px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100%/18));margin:4px 0 6px;overflow:hidden}
+.tl .b{position:absolute;top:10px;bottom:10px;border-radius:8px;background:color-mix(in srgb,var(--c) 35%,transparent);border-left:3px solid var(--c)}
+.tl .now{position:absolute;top:0;bottom:0;width:2px;background:var(--hot);box-shadow:0 0 10px var(--hot)}
+.tlx{display:flex;justify-content:space-between;font:500 12px "JetBrains Mono",monospace;color:var(--mute);margin-bottom:14px}
+.day{margin-bottom:16px}.day h3{font-size:13px;color:var(--mute);margin:0 0 6px;font-weight:600}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr);gap:1px 12px;padding:9px 0 9px 12px;border-top:1px solid var(--line);position:relative}
+.ev::before{content:"";position:absolute;left:0;top:12px;width:4px;height:calc(100% - 24px);min-height:14px;border-radius:3px;background:var(--c)}
+.ev time{font:500 15px "JetBrains Mono",monospace;white-space:nowrap}
+.ev.imp .t{color:var(--hot)}
+.ev .t{font-weight:600;overflow-wrap:anywhere}.ev .m{grid-column:2;font-size:13px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-bottom:12px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:6px}
 .empty{color:var(--mute);padding:8px 0}
-.status{font-size:14px;color:var(--mute);min-height:22px}
-.sk{height:84px;border-radius:12px;background:var(--panel);border:1px solid var(--line);margin-bottom:10px;animation:p 1.4s ease-in-out infinite}
-@keyframes p{50%{opacity:.5}}@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+.sk{height:84px;border-radius:16px;background:var(--panel);border:1px solid var(--line);margin-bottom:10px;animation:p 1.4s ease-in-out infinite}
+@keyframes p{50%{opacity:.45}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ok);color:#06140d;font-weight:600;padding:12px 20px;border-radius:99px;transition:transform .3s;z-index:9}
+.toast.on{transform:translate(-50%,0)}
 footer{color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-  <div><h1>Command center</h1><div class="sub" id="today"></div></div>
-  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="status" id="status">Connecting to Gmail and Calendar…</span><button id="refresh">Refresh</button></div>
+<header class="band"><div class="wrap hero">
+  <div><h1 class="hello" id="hello">Good evening.</h1><div class="date" id="today"></div></div>
+  <div><div class="clock" id="clock">--:--</div>
+    <div class="status"><i class="dot busy" id="dot"></i><span id="status">Connecting…</span><button id="refresh">Refresh</button></div></div>
 </div></header>
 
-<section class="band" style="padding-top:0"><div class="brief" id="brief">Reading your inbox and calendar…</div></section>
+<section class="band" style="padding-top:0"><div class="wrap stats">
+  <div class="stat h"><b id="sReply">-</b><span>need a reply</span></div>
+  <div class="stat s"><b id="sUnread">-</b><span>unread</span></div>
+  <div class="stat"><b id="sToday">-</b><span>on today</span></div>
+  <div class="stat"><b id="sNoise">-</b><span>noise filtered</span></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap brief">
+  <div class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 16 0"/><path d="M8 12a4 4 0 0 1 8 0"/><circle cx="12" cy="12" r="1.4" fill="#fff"/><path d="M12 14v6"/></svg></div>
+  <p id="brief" class="typing">Reading your inbox and calendars</p>
+</div></section>
 
 <main class="band" style="padding-top:0"><div class="grid">
   <section aria-labelledby="mh">
-    <h2 id="mh">Mail, ranked by how much it needs you</h2>
+    <h2 id="mh">Inbox, ranked</h2>
     <div class="chips" role="group" aria-label="Filter">
       <button data-f="all" aria-pressed="true">All</button>
       <button data-f="reply" aria-pressed="false">Needs reply</button>
@@ -87,10 +127,11 @@ footer{color:var(--mute);font-size:13px}
     <div id="mail"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
   </section>
   <aside aria-labelledby="ch">
-    <div class="cal"><h2 id="ch">Calendar</h2><div id="cal"><div class="empty">Loading…</div></div></div>
+    <div class="cal"><h2 id="ch">Calendar</h2><div class="legend" id="legend"></div><div id="cal"><div class="empty">Loading…</div></div></div>
   </aside>
 </div></main>
-<footer class="band" style="padding-top:0"><div class="wrap">Replies only go out when you tap Send twice. Drafts are written by Claude from the thread, so read them first.</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap">Replies only go out when you tap Send twice. Drafts are written by Claude from the thread, so read them first. Calendar shows every calendar in your Google account, including any iCloud calendar you've subscribed to there.</div></footer>
+<div class="toast" id="toast" role="status">Reply sent</div>
 
 <script>
 {
@@ -100,15 +141,23 @@ const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const sent=new Set(store.get('cc-sent',[]));
 const edits=store.get('cc-drafts',{});
-let mcp=null,sample=null,mails=[],events=[],filter='all',brief='',me='';
-const drafts={}; // id -> {text,state,msgId,err}
+let mcp=null,sample=null,mails=[],events=[],cals=[],filter='all',brief='',me=store.get('cc-me','');
+const drafts={};
+const COLS=['#5fb4ff','#ff8a3d','#4fe0a0','#c79bff','#ffd25e','#ff6fae'];
 
 const now=new Date();
-$('#today').textContent=now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 const pad=n=>String(n).padStart(2,'0');
 const localIso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T00:00:00`;
 const fmtTime=d=>d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
-const ago=d=>{const h=(Date.now()-d)/36e5;return h<1?Math.max(1,Math.round(h*60))+'m ago':h<24?Math.round(h)+'h ago':Math.round(h/24)+'d ago'};
+const ago=d=>{const h=(Date.now()-d)/36e5;return h<1?Math.max(1,Math.round(h*60))+'m':h<24?Math.round(h)+'h':Math.round(h/24)+'d'};
+const part=()=>{const h=new Date().getHours();return h<5?'Still up':h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
+function hello(){$('#hello').innerHTML=esc(part())+(me?`, <span>${esc(me)}</span>.`:'.')}
+function tick(){const d=new Date();$('#clock').innerHTML=`${pad(d.getHours())}:${pad(d.getMinutes())}<small>${pad(d.getSeconds())}</small>`}
+$('#today').textContent=now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+hello();tick();setInterval(tick,1000);
+function status(t,busy){$('#status').textContent=t;$('#dot').classList.toggle('busy',!!busy)}
+function count(el,n){const e=$(el);const from=+e.textContent||0;if(from===n){e.textContent=n;return}const t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/600);e.textContent=Math.round(from+(n-from)*(1-(1-k)**3));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 
 function errText(e,server){
   const c=e&&e.code;
@@ -120,7 +169,6 @@ function errText(e,server){
   return `${server}: ${e&&e.message||'something broke'}`;
 }
 
-// ---------- heuristic ranking (used instantly, then replaced by Claude's) ----------
 const BOT=/no-?reply|noreply|notification|newsletter|updates?@|mailer|marketing|info@|news@|donotreply|service\./i;
 const KEY=/faktura|invoice|deadline|frist|klage|møde|meeting|urgent|haster|svar|betaling|payment|kontrakt|contract|interview|eksamen|exam|aflevering/i;
 function heur(m){
@@ -132,36 +180,37 @@ function heur(m){
   if(Date.now()-m.date<864e5)s+=8;
   return Math.max(1,Math.min(99,s));
 }
-
 function parseMail(p){
   const out=[];
   for(const t of (p&&p.threads)||[]){
     const ms=t.messages||[];const m=ms[ms.length-1];if(!m)continue;
     const names=m.addressDisplayNames||[];
     const fromN=(names.find(n=>n.emailAddress===m.sender)||{}).displayName||m.sender||'';
-    if(!me){const mine=names.find(n=>(m.toRecipients||[]).includes(n.emailAddress));if(mine&&mine.displayName)me=mine.displayName.split(' ')[0];}
+    if(!me){const mine=names.find(n=>(m.toRecipients||[]).includes(n.emailAddress));if(mine&&mine.displayName){me=mine.displayName.split(' ')[0];store.set('cc-me',me);hello()}}
     out.push({id:t.id,msgId:m.id,from:m.sender||'',name:fromN,subject:m.subject||'(no subject)',snippet:(m.snippet||'').replace(/[͏\s]+/g,' ').trim(),
-      date:new Date(m.date||Number(m.internalDate)||Date.now()),labels:m.labelIds||[],url:safeUrl(t.viewUrl||m.viewUrl),count:t.messageCount||ms.length});
+      date:new Date(m.date||Number(m.internalDate)||Date.now()),labels:m.labelIds||[],url:safeUrl(t.viewUrl||m.viewUrl)});
   }
   out.forEach(m=>{m.score=heur(m);m.reply=m.score>=60&&!BOT.test(m.from);m.why='';m.label=''});
   return out;
 }
-function parseCal(p){
+function parseCal(p,cal){
   const items=(p&&(p.items||p.events))||[];
-  return items.map(e=>{const all=!!(e.start&&e.start.date&&!e.start.dateTime);
+  return items.filter(e=>e.status!=='cancelled').map(e=>{const all=!!(e.start&&e.start.date&&!e.start.dateTime);
     const st=new Date(e.start&&(e.start.dateTime||e.start.date+'T00:00:00'));
-    return{id:e.id||Math.random().toString(36),title:e.summary||'(no title)',start:st,all,loc:e.location||'',people:(e.attendees||[]).length,url:safeUrl(e.htmlLink),imp:false,why:''}})
-    .filter(e=>!isNaN(e.start)).sort((a,b)=>a.start-b.start);
+    const en=new Date(e.end&&(e.end.dateTime||e.end.date+'T00:00:00'));
+    return{id:cal.i+':'+(e.id||Math.random().toString(36)),title:e.summary||'(busy)',start:st,end:isNaN(en)?new Date(st.getTime()+36e5):en,all,loc:e.location||'',
+      people:(e.attendees||[]).length,url:safeUrl(e.htmlLink),imp:false,why:'',c:cal.c,cal:cal.name,holiday:cal.holiday}})
+    .filter(e=>!isNaN(e.start));
 }
 
 // ---------- render ----------
-function stripHtml(m,low){
-  const d=drafts[m.id];const isSent=sent.has(m.id);
-  const hot=!low&&m.score>=60;
-  let draft='';
-  if(!low&&(m.reply||d)&&!isSent){
+function ring(score){const c=score>=60?'var(--hot)':score>=40?'var(--sky)':'var(--mute)';return `<div class="ring" style="--v:${+score||0};--c:${c}" title="Relevance ${esc(score)}/100"><i>${esc(score)}</i></div>`}
+function stripHtml(m,low,i){
+  const d=drafts[m.id];const isSent=sent.has(m.id);const hot=!low&&m.score>=60;let draft='';
+  if(isSent)draft=`<div class="draft"><span class="note ok">Reply sent.</span></div>`;
+  else if(!low&&(m.reply||d)){
     if(!d)draft=`<div class="draft"><div class="acts"><button data-act="draft" data-id="${esc(m.id)}"${sample?'':' disabled'}>Draft a reply</button>${sample?'':'<span class="note">Drafting needs Claude access on this page.</span>'}</div></div>`;
-    else if(d.state==='busy')draft=`<div class="draft"><span class="note">${esc(d.note||'Reading the thread and drafting…')}</span></div>`;
+    else if(d.state==='busy')draft=`<div class="draft"><span class="note typing">Reading the thread and drafting</span></div>`;
     else draft=`<div class="draft"><label class="note" for="t-${esc(m.id)}">Draft reply to ${esc(m.name)}</label>
       <textarea id="t-${esc(m.id)}" data-id="${esc(m.id)}">${esc(d.text)}</textarea>
       <div class="acts"><button class="primary" data-act="send" data-id="${esc(m.id)}">Send</button>
@@ -169,9 +218,7 @@ function stripHtml(m,low){
       ${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">Open in Gmail</a>`:''}
       <span class="note ${d.err?'err':''}" id="n-${esc(m.id)}">${esc(d.err||'')}</span></div></div>`;
   }
-  if(isSent)draft=`<div class="draft"><span class="note ok">Reply sent.</span></div>`;
-  return `<article class="strip ${hot?'hot':''} ${m.labels.includes('UNREAD')?'unread':''}">
-    <div class="score" title="Relevance">${esc(m.score)}</div>
+  return `<article class="strip ${hot?'hot':''} ${m.labels.includes('UNREAD')?'unread':''}" style="animation-delay:${Math.min(i,12)*40}ms">${ring(m.score)}
     <div class="who"><strong>${esc(m.name)}</strong>${m.label?`<span class="tag ${m.reply?'r':''}">${esc(m.label)}</span>`:''}<time>${esc(ago(m.date))}</time></div>
     <div class="subj">${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${esc(m.subject)}</a>`:esc(m.subject)}</div>
     <div class="why">${esc(m.why||m.snippet.slice(0,140))}</div>${draft}</article>`;
@@ -180,42 +227,55 @@ function renderMail(){
   let list=[...mails].sort((a,b)=>b.score-a.score);
   if(filter==='reply')list=list.filter(m=>m.reply&&!sent.has(m.id));
   if(filter==='unread')list=list.filter(m=>m.labels.includes('UNREAD'));
-  if(!list.length){$('#mail').innerHTML=`<div class="empty">${mails.length?'Nothing here. Nice.':'No mail in the last two weeks.'}</div>`;return}
+  if(!list.length){$('#mail').innerHTML=`<div class="empty">${mails.length?'Nothing here. Inbox zero energy.':'No mail in the last two weeks.'}</div>`;return}
   const top=list.filter(m=>m.score>=40),low=list.filter(m=>m.score<40);
-  $('#mail').innerHTML=top.map(m=>stripHtml(m)).join('')+(low.length?`<details class="low"><summary>${low.length} low-priority (promos, notifications, noise)</summary>${low.map(m=>stripHtml(m,true)).join('')}</details>`:'');
+  $('#mail').innerHTML=top.map((m,i)=>stripHtml(m,false,i)).join('')+(low.length?`<details class="low"><summary>${low.length} low-priority (promos, notifications, noise)</summary>${low.map((m,i)=>stripHtml(m,true,i)).join('')}</details>`:'');
 }
 function renderCal(){
-  if(!events.length){$('#cal').innerHTML='<div class="empty">Nothing on your calendar this week. Free days.</div>';return}
-  const days={};for(const e of events){const k=e.start.toDateString();(days[k]=days[k]||[]).push(e)}
+  $('#legend').innerHTML=cals.map(c=>`<span style="--c:${c.c}">${esc(c.name)}</span>`).join('');
   const tk=now.toDateString(),tm=new Date(now.getTime()+864e5).toDateString();
-  let html='';if(!days[tk])html+=`<div class="day"><h3>Today</h3><div class="empty">Nothing today.</div></div>`;
+  const todays=events.filter(e=>e.start.toDateString()===tk&&!e.all);
+  const pos=d=>Math.max(0,Math.min(100,((d.getHours()+d.getMinutes()/60)-6)/18*100));
+  let html=`<div class="tl" aria-label="Today from 06 to 24">${todays.map(e=>`<div class="b" style="--c:${e.c};left:${pos(e.start)}%;width:${Math.max(1.5,pos(e.end)-pos(e.start))}%" title="${esc(e.title)}"></div>`).join('')}<div class="now" style="left:${pos(new Date())}%"></div></div>
+    <div class="tlx"><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
+  if(!events.length){$('#cal').innerHTML=html+'<div class="empty">Nothing on any calendar this week. Free days.</div>';return}
+  const days={};for(const e of events){const k=e.start.toDateString();(days[k]=days[k]||[]).push(e)}
+  if(!days[tk])html+=`<div class="day"><h3>Today</h3><div class="empty">Nothing today.</div></div>`;
   for(const [k,es] of Object.entries(days)){
     const label=k===tk?'Today':k===tm?'Tomorrow':new Date(k).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'});
-    html+=`<div class="day"><h3>${esc(label)}</h3>${es.map(e=>`<div class="ev ${e.imp?'imp':''}"><time>${esc(e.all?'All day':fmtTime(e.start))}</time>
+    html+=`<div class="day"><h3>${esc(label)}</h3>${es.map(e=>`<div class="ev ${e.imp?'imp':''}" style="--c:${e.c}"><time>${esc(e.all?'All day':fmtTime(e.start))}</time>
       <div class="t">${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(e.title)}</a>`:esc(e.title)}</div>
-      ${(e.why||e.loc||e.people)?`<div class="m">${esc([e.why,e.loc,e.people?e.people+' people':''].filter(Boolean).join(' · '))}</div>`:''}</div>`).join('')}</div>`;
+      <div class="m">${esc([e.why,e.loc,e.people?e.people+' people':'',e.cal].filter(Boolean).join(' · '))}</div></div>`).join('')}</div>`;
   }
   $('#cal').innerHTML=html;
 }
-function renderBrief(){
-  if(brief){$('#brief').textContent=brief;return}
-  const hot=mails.filter(m=>m.reply&&!sent.has(m.id)).length,todayN=events.filter(e=>e.start.toDateString()===now.toDateString()).length;
-  $('#brief').innerHTML=`<b>${hot}</b> mail${hot===1?'':'s'} look like they need a reply. <b>${todayN}</b> thing${todayN===1?'':'s'} on the calendar today.`;
+function renderStats(){
+  count('#sReply',mails.filter(m=>m.reply&&!sent.has(m.id)).length);
+  count('#sUnread',mails.filter(m=>m.labels.includes('UNREAD')).length);
+  count('#sToday',events.filter(e=>e.start.toDateString()===now.toDateString()&&!e.holiday).length);
+  count('#sNoise',mails.filter(m=>m.score<40).length);
 }
-const renderAll=()=>{renderBrief();renderMail();renderCal()};
+function renderBrief(done){
+  const b=$('#brief');b.classList.toggle('typing',!done);
+  if(brief){b.textContent=brief;return}
+  if(!done)return;
+  const hot=mails.filter(m=>m.reply&&!sent.has(m.id)).length,t=events.filter(e=>e.start.toDateString()===now.toDateString()&&!e.holiday).length;
+  b.textContent=`${hot} mail${hot===1?'':'s'} look like they need a reply, ${t} thing${t===1?'':'s'} on today.`;
+}
+const renderAll=done=>{renderBrief(done);renderStats();renderMail();renderCal()};
 
 // ---------- Claude ----------
 async function askJson(prompt){
   try{return await sample.json(prompt,{modelTier:'default'})}
   catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'))throw e;
-    const r=await sample(prompt,{modelTier:'default'});const t=r.text.replace(/^```(json)?|```$/gm,'');return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+    const r=await sample(prompt,{modelTier:'default'});const t=r.text;return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
 }
 async function rank(){
-  if(!sample||!mails.length&&!events.length)return;
-  $('#status').textContent='Claude is ranking your inbox…';
+  if(!sample||(!mails.length&&!events.length)){renderBrief(true);return}
+  status('Claude is ranking your inbox…',true);
   const data={mails:mails.map(m=>({id:m.id,from:m.from,name:m.name,subject:m.subject,snippet:m.snippet.slice(0,220),received:m.date.toISOString(),unread:m.labels.includes('UNREAD'),labels:m.labels.filter(l=>/CATEGORY|IMPORTANT|STARRED/.test(l))})),
-    events:events.map(e=>({id:e.id,title:e.title,start:e.start.toString(),allDay:e.all,location:e.loc,attendees:e.people})),today:now.toString()};
-  const prompt=`You are triaging a person's inbox and calendar. Score each mail 0-100 for how much the owner personally needs to see or act on it. Real humans writing to them, money, official/government/legal, school/work, deadlines and security alerts they didn't trigger score high. Marketing, promos, social notifications, newsletters score under 30. Set "reply" true only if a human expects a written answer from the owner. "label" is 1-2 words (e.g. "Reply", "Money", "Official", "FYI", "Promo"). "why" is one short sentence, in English, saying what it is and what to do. For events, mark "important" if it is a real commitment (meeting, exam, deadline, appointment, travel), with a few-word "why". "brief" is 2 short sentences: what matters today and the single most important thing to do first. No fluff.
+    events:events.map(e=>({id:e.id,title:e.title,start:e.start.toString(),allDay:e.all,location:e.loc,attendees:e.people,calendar:e.cal})),today:now.toString()};
+  const prompt=`You are triaging a person's inbox and calendar. Score each mail 0-100 for how much the owner personally needs to see or act on it. Real humans writing to them, money, official/government/legal, school/work, deadlines and security alerts they didn't trigger score high. Marketing, promos, social notifications, newsletters score under 30. Set "reply" true only if a human expects a written answer from the owner. "label" is 1-2 words (e.g. "Reply", "Money", "Official", "FYI", "Promo"). "why" is one short sentence, in English, saying what it is and what to do. For events, mark "important" if it is a real commitment (meeting, exam, deadline, appointment, travel, birthday of someone close), with a few-word "why". Public holidays of another country are not important. "brief" is 2 short punchy sentences talking directly to the owner: what matters today and the single most important thing to do first. No fluff.
 Return JSON only: {"brief":string,"mails":[{"id","score","reply","label","why"}],"events":[{"id","important","why"}]}
 DATA:
 ${JSON.stringify(data)}`;
@@ -226,14 +286,14 @@ ${JSON.stringify(data)}`;
     const ev=Object.fromEntries((r.events||[]).map(x=>[x.id,x]));
     for(const e of events){const x=ev[e.id];if(x){e.imp=!!x.important;e.why=String(x.why||'')}}
     brief=String(r.brief||'');
-    $('#status').textContent='Ranked by Claude · '+fmtTime(new Date());
-    renderAll();
+    status('Live · ranked '+fmtTime(new Date()));
+    renderAll(true);
     const top=mails.filter(m=>m.reply&&m.score>=60&&!sent.has(m.id)).sort((a,b)=>b.score-a.score).slice(0,3);
     for(const m of top)await makeDraft(m.id);
   }catch(e){
-    if(e&&e.code==='not_granted'){sample=null;$('#status').textContent='Claude ranking is off for this page; using quick rules.'}
-    else $('#status').textContent='Claude ranking failed ('+(e&&e.code||'error')+'); showing quick rules.';
-    renderAll();
+    if(e&&e.code==='not_granted'){sample=null;status('Claude ranking is off, using quick rules')}
+    else status('Claude ranking failed ('+(e&&e.code||'error')+'), using quick rules');
+    renderAll(true);
   }
 }
 async function makeDraft(id){
@@ -245,11 +305,11 @@ async function makeDraft(id){
     const ms=t.messages||[];const last=ms[ms.length-1]||{};
     const convo=ms.slice(-5).map(x=>`FROM: ${x.sender}\nDATE: ${x.date}\nSUBJECT: ${x.subject||''}\n${String(x.plaintextBody||x.snippet||'').slice(0,2500)}`).join('\n\n---\n\n');
     const r=await sample(`Write a reply email from the owner of this inbox${me?` (first name: ${me})`:''} to the latest message in this thread.
-Rules: same language as the latest message. Short, direct, friendly, sounds like a real person. Plain text only, no subject line, no markdown. Never invent facts, dates, prices or promises; if the owner must decide something, write a sensible neutral answer or put the missing bit in [square brackets]. Sign off with ${me||'the owner\'s first name'}.
+Rules: same language as the latest message. Short, direct, friendly, sounds like a real person. Plain text only, no subject line, no markdown. Never invent facts, dates, prices or promises; if the owner must decide something, write a sensible neutral answer or put the missing bit in [square brackets]. Sign off with ${me||"the owner's first name"}.
 THREAD:
 ${convo}`,{modelTier:'default'});
     drafts[id]={text:r.text.trim(),state:'ready',msgId:last.id||m.msgId};
-  }catch(e){drafts[id]={text:edits[id]||'',state:'ready',msgId:m.msgId,err:e&&e.server?errText(e,'Gmail'):'Couldn\'t draft ('+(e&&e.code||'error')+'). Write it yourself or hit Redraft.'}}
+  }catch(e){drafts[id]={text:edits[id]||'',state:'ready',msgId:m.msgId,err:e&&e.server?errText(e,'Gmail'):"Couldn't draft ("+(e&&e.code||'error')+'). Write it yourself or hit Redraft.'}}
   renderMail();
 }
 async function send(id,btn){
@@ -260,30 +320,38 @@ async function send(id,btn){
   btn.disabled=true;btn.textContent='Sending…';
   try{
     await mcp.callTool('Gmail','reply',{messageId:d.msgId,body});
-    sent.add(id);store.set('cc-sent',[...sent].slice(-300));delete edits[id];store.set('cc-drafts',edits);renderAll();
+    sent.add(id);store.set('cc-sent',[...sent].slice(-300));delete edits[id];store.set('cc-drafts',edits);renderAll(true);
+    const t=$('#toast');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200);
   }catch(e){
-    btn.disabled=false;btn.classList.remove('arm');btn.textContent='Send';
-    note.className='note err';
+    btn.disabled=false;btn.classList.remove('arm');btn.textContent='Send';note.className='note err';
     note.textContent=(e&&(e.code==='server_unavailable'||e.code==='upstream_error'))?'Not sure it went out. Check Gmail before sending again.':errText(e,'Gmail');
   }
 }
 
 // ---------- load ----------
+async function loadCalendars(opt,start,end){
+  const lc=(await mcp.callTool('Google Calendar','list_calendars',{},opt)).payload||{};
+  cals=(lc.calendars||lc.items||[]).map((c,i)=>({i,id:c.id,name:c.summary||c.id,c:COLS[i%COLS.length],holiday:/holiday|#holiday@/i.test(c.id||'')}));
+  if(!cals.length)cals=[{i:0,id:'primary',name:'Calendar',c:COLS[0]}];
+  const rs=await Promise.allSettled(cals.map(c=>mcp.callTool('Google Calendar','list_events',{calendarId:c.id,startTime:localIso(start),endTime:localIso(end),orderBy:'startTime',pageSize:100},opt)));
+  const out=[];let fails=0;rs.forEach((r,i)=>{if(r.status==='fulfilled')out.push(...parseCal(r.value.payload,cals[i]));else fails++});
+  if(fails===rs.length)throw rs[0].reason;
+  return out.sort((a,b)=>a.start-b.start);
+}
 async function load(fresh){
-  $('#refresh').disabled=true;
+  $('#refresh').disabled=true;status('Syncing…',true);
   const opt={cache:{staleTime:fresh?0:120000,gcTime:600000,refresh:!!fresh}};
   const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start.getTime()+7*864e5);
   const [g,c]=await Promise.allSettled([
     mcp.callTool('Gmail','search_threads',{query:'in:inbox newer_than:14d',pageSize:40,view:'THREAD_VIEW_SUMMARY'},opt),
-    mcp.callTool('Google Calendar','list_events',{startTime:localIso(start),endTime:localIso(end),orderBy:'startTime',pageSize:100},opt)]);
-  const msgs=[];
-  if(g.status==='fulfilled')mails=parseMail(g.value.payload);else{mails=[];msgs.push(errText(g.reason,'Gmail'));$('#mail').innerHTML=`<div class="empty">${esc(errText(g.reason,'Gmail'))}</div>`}
-  if(c.status==='fulfilled')events=parseCal(c.value.payload);else{events=[];msgs.push(errText(c.reason,'Google Calendar'))}
-  brief='';
-  if(g.status==='fulfilled')renderMail();renderBrief();
+    loadCalendars(opt,start,end)]);
+  const msgs=[];brief='';
+  if(g.status==='fulfilled')mails=parseMail(g.value.payload);else{mails=[];msgs.push(errText(g.reason,'Gmail'))}
+  if(c.status==='fulfilled')events=c.value;else{events=[];msgs.push(errText(c.reason,'Google Calendar'))}
+  renderStats();
+  if(g.status==='fulfilled')renderMail();else $('#mail').innerHTML=`<div class="empty">${esc(errText(g.reason,'Gmail'))}</div>`;
   if(c.status==='fulfilled')renderCal();else $('#cal').innerHTML=`<div class="empty">${esc(errText(c.reason,'Google Calendar'))}</div>`;
-  const at=g.status==='fulfilled'&&g.value.cache?new Date(g.value.cache.storedAt):new Date();
-  $('#status').textContent=msgs.length?msgs.join(' '):'Updated '+fmtTime(at);
+  status(msgs.length?msgs.join(' '):'Synced '+fmtTime(new Date()),!msgs.length);
   $('#refresh').disabled=false;
   await rank();
 }
@@ -296,11 +364,12 @@ document.addEventListener('click',e=>{
   if(b.dataset.act==='send')send(b.dataset.id,b);
 });
 document.addEventListener('input',e=>{const id=e.target.dataset&&e.target.dataset.id;if(id&&drafts[id]){drafts[id].text=e.target.value;edits[id]=e.target.value;store.set('cc-drafts',edits)}});
+setInterval(()=>{if(events.length||cals.length)renderCal()},60000);
 
 (async()=>{
   const C=window.claude;
   if(C)[mcp,sample]=await Promise.all([C.use('mcp').catch(()=>null),C.use('sample').catch(()=>null)]);
-  if(!mcp){$('#status').textContent='';$('#brief').textContent='This page needs your Gmail and Google Calendar connectors. Open it on claude.ai while signed in.';$('#mail').innerHTML='<div class="empty">Not connected.</div>';$('#cal').innerHTML='<div class="empty">Not connected.</div>';return}
+  if(!mcp){status('Not connected');$('#brief').classList.remove('typing');$('#brief').textContent='This page needs your Gmail and Google Calendar connectors. Open it on claude.ai while signed in.';$('#mail').innerHTML='<div class="empty">Not connected.</div>';$('#cal').innerHTML='<div class="empty">Not connected.</div>';return}
   load(false);
 })();
 }
