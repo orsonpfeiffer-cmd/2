@@ -99,7 +99,7 @@ footer{color:var(--mute);font-size:13px}
 </head>
 <body>
 <header class="band"><div class="wrap hero">
-  <div><h1 class="hello" id="hello">Good evening.</h1><div class="date" id="today"></div></div>
+  <div><h1 class="hello" id="hello">Good morning, <span>Orson</span>.</h1><div class="date" id="today"></div></div>
   <div><div class="clock" id="clock">--:--</div>
     <div class="status"><i class="dot busy" id="dot"></i><span id="status">Connecting…</span><button id="refresh">Refresh</button></div></div>
 </div></header>
@@ -151,7 +151,7 @@ const localIso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}
 const fmtTime=d=>d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
 const ago=d=>{const h=(Date.now()-d)/36e5;return h<1?Math.max(1,Math.round(h*60))+'m':h<24?Math.round(h)+'h':Math.round(h/24)+'d'};
 const part=()=>{const h=new Date().getHours();return h<5?'Still up':h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
-function hello(){$('#hello').innerHTML=esc(part())+(me?`, <span>${esc(me)}</span>.`:'.')}
+function hello(){$('#hello').innerHTML='Good morning, <span>Orson</span>.'}
 function tick(){const d=new Date();$('#clock').innerHTML=`${pad(d.getHours())}:${pad(d.getMinutes())}<small>${pad(d.getSeconds())}</small>`}
 $('#today').textContent=now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 hello();tick();setInterval(tick,1000);
